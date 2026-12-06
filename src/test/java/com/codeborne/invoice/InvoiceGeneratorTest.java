@@ -33,26 +33,26 @@ class InvoiceGeneratorTest {
       delimiter = '|',
       textBlock =
           """
-          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | RSD  | LEFT
-          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | €    | RIGHT
-          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | Lekë | CENTER
-          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | ден. | LEFT
-          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | L    | RIGHT
-          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | L    | RIGHT
+          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT
+          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT
+          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER
+          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT
+          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT
+          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT
           """)
   void generatesLocalizedInvoice(
       String languageTag,
       String fileName,
       String title,
       String date,
-      String currency,
+      String amount,
       LogoPosition logoPosition) {
     Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
     save(document, languageTag);
 
     assertThat(document.fileName()).isEqualTo(fileName);
     assertThat(new PDF(document.pdf()))
-        .containsText(title, date, "Иван Petrović", "INV-2026/42", "234,50 " + currency);
+        .containsText(title, date, "Иван Petrović", "INV-2026/42", amount);
     assertLogoAt(document, logoPosition);
   }
 

@@ -6,6 +6,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -39,6 +41,12 @@ public class InvoiceGenerator {
           "MK", LogoPosition.LEFT,
           "MD", LogoPosition.RIGHT);
 
+  /**
+   * Countries (ISO 3166 codes) where the currency's minor unit is not used in practice, although
+   * ISO 4217 (and so the JDK) gives it 2 decimal places. Amounts there are rounded to whole units.
+   */
+  static final Set<String> COUNTRIES_WITHOUT_CENTS = Set.of("MK", "AL");
+
   private static final List<String> FONTS =
       List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
   private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([\\w.]+)}");
@@ -69,7 +77,7 @@ public class InvoiceGenerator {
             "customerName", request.customerName(),
             "invoiceNumber", request.invoiceNumber(),
             "date", dateFormat.format(request.date()),
-            "amount", NumberFormat.getCurrencyInstance(locale).format(request.amount()));
+            "amount", formatAmount(locale, request.amount()));
 
     Matcher matcher = PLACEHOLDER.matcher(template);
     StringBuilder result = new StringBuilder();
@@ -80,6 +88,16 @@ public class InvoiceGenerator {
     }
     matcher.appendTail(result);
     return result.toString();
+  }
+
+  private static String formatAmount(Locale locale, BigDecimal amount) {
+    NumberFormat format = NumberFormat.getCurrencyInstance(locale);
+    if (COUNTRIES_WITHOUT_CENTS.contains(locale.getCountry())) {
+      format.setMaximumFractionDigits(0);
+      format.setMinimumFractionDigits(0);
+      format.setRoundingMode(RoundingMode.HALF_UP);
+    }
+    return format.format(amount);
   }
 
   private byte[] toPdf(String html) {

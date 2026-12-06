@@ -18,12 +18,12 @@ Sample project for PDF generation plus tests that check the generated PDFs (see 
 `com.codeborne.invoice.InvoiceGenerator.generate(Locale, InvoiceRequest)` returns a `Document(fileName, pdf)`:
 1. Checks the locale against `SUPPORTED_LOCALES` (sr-RS, bg-BG, sq-AL, mk-MK, ro-MD, ru-MD). Only language+country are compared; any other locale throws `IllegalArgumentException`.
 2. Fills `src/main/resources/invoice/invoice.html` by replacing `${key}` placeholders. Request values (customer, number, date, amount) come first; other keys come from `invoice/messages_<lang>_<COUNTRY>.properties` (UTF-8, no fallback bundle, so a missing key or locale fails loudly). All values are XML-escaped.
-3. Formats date (`FormatStyle.LONG`) and amount (currency from the locale via the JDK, e.g. EUR for Bulgaria) with JDK locale data.
+3. Formats date (`FormatStyle.LONG`) and amount (currency from the locale via the JDK, e.g. EUR for Bulgaria) with JDK locale data. In `COUNTRIES_WITHOUT_CENTS` (MK, AL) amounts are rounded half-up to whole units: ISO 4217 gives their currencies 2 decimals, but the minor units are not used.
 4. Renders the HTML to PDF with Flying Saucer (OpenPDF backend, `org.openpdf.*` packages). The template must be well-formed XHTML.
 
 Logo: `invoice/logo.png` (a placeholder), loaded relative to the base URL `/invoice/` on the classpath. Its position (`LogoPosition`: left/center/right at the top) depends on the country, not the language, so that it shows through the envelope window used there. It is set in `InvoiceGenerator.LOGO_POSITIONS` (ro-MD and ru-MD share Moldova's).
 
-Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest`.
+Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest`.
 
 Fonts: the built-in PDF fonts have no Cyrillic glyphs, so DejaVu Sans (regular + bold) is bundled in `src/main/resources/fonts/` and embedded with `IDENTITY_H`. CSS must use `font-family: 'DejaVu Sans'`. Flying Saucer re-reads fonts by path, so they are registered by classpath path, not as preloaded `BaseFont`s.
 
