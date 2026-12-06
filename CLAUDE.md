@@ -13,10 +13,25 @@ Sample project for PDF generation plus tests that check the generated PDFs (see 
 - Single test class / method: `./gradlew test --tests 'com.example.FooTest'` / `--tests 'com.example.FooTest.methodName'`
 - HTML test report: `build/reports/tests/test/index.html`
 
+## Architecture
+
+`com.codeborne.invoice.InvoiceGenerator.generate(Locale, InvoiceRequest)` returns a `Document(fileName, pdf)`:
+1. Checks the locale against `SUPPORTED_LOCALES` (sr-RS, bg-BG, sq-AL, mk-MK, ro-MD, ru-MD). Only language+country are compared; any other locale throws `IllegalArgumentException`.
+2. Fills `src/main/resources/invoice/invoice.html` by replacing `${key}` placeholders. Request values (customer, number, date, amount) come first; other keys come from `invoice/messages_<lang>_<COUNTRY>.properties` (UTF-8, no fallback bundle, so a missing key or locale fails loudly). All values are XML-escaped.
+3. Formats date (`FormatStyle.LONG`) and amount (currency from the locale via the JDK, e.g. EUR for Bulgaria) with JDK locale data.
+4. Renders the HTML to PDF with Flying Saucer (OpenPDF backend, `org.openpdf.*` packages). The template must be well-formed XHTML.
+
+Adding a language: add the locale to `SUPPORTED_LOCALES`, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest`.
+
+Fonts: the built-in PDF fonts have no Cyrillic glyphs, so DejaVu Sans (regular + bold) is bundled in `src/main/resources/fonts/` and embedded with `IDENTITY_H`. CSS must use `font-family: 'DejaVu Sans'`. Flying Saucer re-reads fonts by path, so they are registered by classpath path, not as preloaded `BaseFont`s.
+
+Tests check PDF content with the `pdf-test` library's AssertJ variant: `com.codeborne.pdftest.assertj.Assertions.assertThat(new PDF(bytes)).containsText(...)`. That class extends AssertJ's `Assertions`, so import every assertion from it.
+
 ## Setup
 
 - Java 25 via Gradle toolchain, Gradle 9 wrapper, Groovy DSL (`build.gradle`).
-- Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
+- Main: Flying Saucer (`flying-saucer-pdf`) + `slf4j-api` (Flying Saucer needs it but does not pull it in). Tests use `slf4j-simple`.
+- Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ, `com.codeborne:pdf-test`. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
 - Code style: google-java-format (configured in IntelliJ).
 - CI: `.github/workflows/test.yml` runs `./gradlew test`. Only when tests fail does it publish a JUnit report as a check and upload the HTML report as an artifact.
 - Dependabot (`.github/dependabot.yml`) updates Gradle dependencies and GitHub Actions weekly.

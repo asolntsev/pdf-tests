@@ -1,0 +1,121 @@
+package com.codeborne.invoice;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.openpdf.text.DocumentException;
+import org.openpdf.text.pdf.BaseFont;
+import org.xhtmlrenderer.pdf.ITextRenderer;
+
+public class InvoiceGenerator {
+  public static final Set<Locale> SUPPORTED_LOCALES =
+      Set.of(
+          Locale.of("sr", "RS"),
+          Locale.of("bg", "BG"),
+          Locale.of("sq", "AL"),
+          Locale.of("mk", "MK"),
+          Locale.of("ro", "MD"),
+          Locale.of("ru", "MD"));
+
+  private static final List<String> FONTS =
+      List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
+  private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([\\w.]+)}");
+
+  private final String template = readResource("/invoice/invoice.html");
+
+  public Document generate(Locale locale, InvoiceRequest request) {
+    Locale supportedLocale = Locale.of(locale.getLanguage(), locale.getCountry());
+    if (!SUPPORTED_LOCALES.contains(supportedLocale)) {
+      throw new IllegalArgumentException(
+          "Unsupported locale: " + locale + ", supported: " + SUPPORTED_LOCALES);
+    }
+    ResourceBundle messages = messages(supportedLocale);
+    String html = render(supportedLocale, messages, request);
+    String fileName =
+        "%s-%s.pdf"
+            .formatted(messages.getString("file.prefix"), safeFileName(request.invoiceNumber()));
+    return new Document(fileName, toPdf(html));
+  }
+
+  private String render(Locale locale, ResourceBundle messages, InvoiceRequest request) {
+    DateTimeFormatter dateFormat =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale);
+    Map<String, String> values =
+        Map.of(
+            "lang", locale.toLanguageTag(),
+            "customerName", request.customerName(),
+            "invoiceNumber", request.invoiceNumber(),
+            "date", dateFormat.format(request.date()),
+            "amount", NumberFormat.getCurrencyInstance(locale).format(request.amount()));
+
+    Matcher matcher = PLACEHOLDER.matcher(template);
+    StringBuilder result = new StringBuilder();
+    while (matcher.find()) {
+      String key = matcher.group(1);
+      String value = values.containsKey(key) ? values.get(key) : messages.getString(key);
+      matcher.appendReplacement(result, Matcher.quoteReplacement(escapeXml(value)));
+    }
+    matcher.appendTail(result);
+    return result.toString();
+  }
+
+  private byte[] toPdf(String html) {
+    ITextRenderer renderer = new ITextRenderer();
+    ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+    try {
+      for (String font : FONTS) {
+        // Embedded Unicode font: built-in PDF fonts have no Cyrillic glyphs
+        renderer.getFontResolver().addFont(font, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
+      }
+      renderer.setDocumentFromString(html);
+      renderer.layout();
+      renderer.createPDF(pdf);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Failed to load fonts", e);
+    } catch (DocumentException e) {
+      throw new IllegalStateException("Failed to generate PDF", e);
+    }
+    return pdf.toByteArray();
+  }
+
+  private static ResourceBundle messages(Locale locale) {
+    return ResourceBundle.getBundle(
+        "invoice.messages",
+        locale,
+        ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
+  }
+
+  private static String safeFileName(String name) {
+    return name.replaceAll("[^A-Za-z0-9._-]", "_");
+  }
+
+  private static String escapeXml(String text) {
+    return text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;");
+  }
+
+  private static String readResource(String path) {
+    try (InputStream in = InvoiceGenerator.class.getResourceAsStream(path)) {
+      if (in == null) throw new IllegalStateException("Resource not found: " + path);
+      return new String(in.readAllBytes(), UTF_8);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}

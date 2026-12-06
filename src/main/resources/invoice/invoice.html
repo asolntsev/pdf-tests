@@ -1,0 +1,24 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="${lang}">
+<head>
+  <meta charset="UTF-8"/>
+  <title>${title} ${invoiceNumber}</title>
+  <style>
+    @page { size: A4; margin: 2cm; }
+    body { font-family: 'DejaVu Sans'; font-size: 11pt; color: #222; }
+    h1 { font-size: 22pt; margin-bottom: 1cm; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; width: 35%; color: #555; font-weight: normal; }
+    th, td { padding: 6pt 0; border-bottom: 1px solid #ddd; }
+    tr.total th, tr.total td { font-weight: bold; color: #222; font-size: 13pt; }
+  </style>
+</head>
+<body>
+  <h1>${title}</h1>
+  <table>
+    <tr><th>${label.number}</th><td>${invoiceNumber}</td></tr>
+    <tr><th>${label.date}</th><td>${date}</td></tr>
+    <tr><th>${label.customer}</th><td>${customerName}</td></tr>
+    <tr class="total"><th>${label.amount}</th><td>${amount}</td></tr>
+  </table>
+</body>
+</html>
