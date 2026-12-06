@@ -5,6 +5,12 @@
   <style>
     @page { size: A4; margin: 2cm; }
     body { font-family: 'DejaVu Sans'; font-size: 11pt; color: #222; }
+    /* Logo position depends on the envelope window in the country (see LogoPosition) */
+    .logo { margin-bottom: 1cm; }
+    .logo img { width: 6cm; height: 2cm; }
+    .logo-left { text-align: left; }
+    .logo-center { text-align: center; }
+    .logo-right { text-align: right; }
     h1 { font-size: 22pt; margin-bottom: 1cm; }
     table { width: 100%; border-collapse: collapse; }
     th { text-align: left; width: 35%; color: #555; font-weight: normal; }
@@ -13,6 +19,7 @@
   </style>
 </head>
 <body>
+  <div class="logo logo-${logoPosition}"><img src="logo.png" alt="Магазин &quot;Всё и тапочки&quot;"/></div>
   <h1>${title}</h1>
   <table>
     <tr><th>${label.number}</th><td>${invoiceNumber}</td></tr>

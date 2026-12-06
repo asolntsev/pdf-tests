@@ -30,6 +30,15 @@ public class InvoiceGenerator {
           Locale.of("ro", "MD"),
           Locale.of("ru", "MD"));
 
+  /** Logo position by country (ISO 3166 code), matching the window of local envelopes. */
+  static final Map<String, LogoPosition> LOGO_POSITIONS =
+      Map.of(
+          "RS", LogoPosition.LEFT,
+          "BG", LogoPosition.RIGHT,
+          "AL", LogoPosition.CENTER,
+          "MK", LogoPosition.LEFT,
+          "MD", LogoPosition.RIGHT);
+
   private static final List<String> FONTS =
       List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
   private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([\\w.]+)}");
@@ -56,6 +65,7 @@ public class InvoiceGenerator {
     Map<String, String> values =
         Map.of(
             "lang", locale.toLanguageTag(),
+            "logoPosition", LOGO_POSITIONS.get(locale.getCountry()).cssClass(),
             "customerName", request.customerName(),
             "invoiceNumber", request.invoiceNumber(),
             "date", dateFormat.format(request.date()),
@@ -80,7 +90,8 @@ public class InvoiceGenerator {
         // Embedded Unicode font: built-in PDF fonts have no Cyrillic glyphs
         renderer.getFontResolver().addFont(font, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
       }
-      renderer.setDocumentFromString(html);
+      // Base URL for relative resources in the template, e.g. the logo
+      renderer.setDocumentFromString(html, resourceUrl("/invoice/"));
       renderer.layout();
       renderer.createPDF(pdf);
     } catch (IOException e) {
@@ -108,6 +119,12 @@ public class InvoiceGenerator {
         .replace(">", "&gt;")
         .replace("\"", "&quot;")
         .replace("'", "&apos;");
+  }
+
+  private static String resourceUrl(String path) {
+    var url = InvoiceGenerator.class.getResource(path);
+    if (url == null) throw new IllegalStateException("Resource not found: " + path);
+    return url.toExternalForm();
   }
 
   private static String readResource(String path) {

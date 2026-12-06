@@ -2,6 +2,7 @@ package com.codeborne.invoice;
 
 import static com.codeborne.pdftest.assertj.Assertions.assertThat;
 import static com.codeborne.pdftest.assertj.Assertions.assertThatThrownBy;
+import static com.codeborne.pdftest.assertj.Assertions.within;
 
 import com.codeborne.pdftest.PDF;
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,21 +33,45 @@ class InvoiceGeneratorTest {
       delimiter = '|',
       textBlock =
           """
-          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | RSD
-          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | €
-          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | Lekë
-          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | ден.
-          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | L
-          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | L
+          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | RSD  | LEFT
+          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | €    | RIGHT
+          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | Lekë | CENTER
+          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | ден. | LEFT
+          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | L    | RIGHT
+          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | L    | RIGHT
           """)
   void generatesLocalizedInvoice(
-      String languageTag, String fileName, String title, String date, String currency) {
+      String languageTag,
+      String fileName,
+      String title,
+      String date,
+      String currency,
+      LogoPosition logoPosition) {
     Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
     save(document, languageTag);
 
     assertThat(document.fileName()).isEqualTo(fileName);
     assertThat(new PDF(document.pdf()))
         .containsText(title, date, "Иван Petrović", "INV-2026/42", "234,50 " + currency);
+    assertLogoAt(document, logoPosition);
+  }
+
+  /** The logo is the only image; it must be at the top of the page, in the given third. */
+  private static void assertLogoAt(Document document, LogoPosition position) {
+    List<ImageLocator.Box> images = ImageLocator.images(document.pdf());
+    assertThat(images).hasSize(1);
+    ImageLocator.Box logo = images.getFirst();
+    float pageWidth = logo.page().getWidth();
+    float pageHeight = logo.page().getHeight();
+    float center = (logo.left() + logo.right()) / 2;
+
+    assertThat(logo.top()).as("logo top").isGreaterThan(pageHeight * 0.85f);
+    switch (position) {
+      case LEFT -> assertThat(center).as("logo center").isLessThan(pageWidth / 3);
+      case CENTER ->
+          assertThat(center).as("logo center").isCloseTo(pageWidth / 2, within(pageWidth / 20));
+      case RIGHT -> assertThat(center).as("logo center").isGreaterThan(pageWidth * 2 / 3);
+    }
   }
 
   @Test
