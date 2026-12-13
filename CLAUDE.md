@@ -32,7 +32,7 @@ Tests check PDF content with the `pdf-test` library's AssertJ variant: `com.code
 ## Setup
 
 - Java 25 via Gradle toolchain, Gradle 9 wrapper, Groovy DSL (`build.gradle`).
-- Main: Flying Saucer (`flying-saucer-pdf`) + `slf4j-api` (Flying Saucer needs it but does not pull it in). Tests use `slf4j-simple`.
+- Main: Flying Saucer (`flying-saucer-pdf`) + `slf4j-api` (Flying Saucer needs it but does not pull it in) + `jspecify` (the main package is `@NullMarked` in `package-info.java`: everything is non-null, mark exceptions with `@Nullable`). Tests use `slf4j-simple`.
 - Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ, `com.codeborne:pdf-test`. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
 - Code style: google-java-format (configured in IntelliJ).
 - CI: `.github/workflows/test.yml` runs `./gradlew test`. Only when tests fail does it publish a JUnit report as a check and upload the HTML report as an artifact.
