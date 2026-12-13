@@ -26,7 +26,7 @@ class InvoiceGeneratorTest {
   private final InvoiceGenerator generator = new InvoiceGenerator();
   private final InvoiceRequest request =
       new InvoiceRequest(
-          "Иван Petrović", "INV-2026/42", LocalDate.of(2026, 12, 6), new BigDecimal("1234.50"));
+          new Customer("Иван Petrović"), "INV-2026/42", LocalDate.of(2026, 12, 6), new BigDecimal("1234.50"));
 
   @ParameterizedTest
   @CsvSource(
@@ -84,7 +84,7 @@ class InvoiceGeneratorTest {
   @Test
   void escapesHtmlInParameters() {
     InvoiceRequest evil =
-        new InvoiceRequest("<b>Tom & Jerry</b>", "1", LocalDate.of(2026, 1, 1), BigDecimal.ONE);
+        new InvoiceRequest(new Customer("<b>Tom & Jerry</b>"), "1", LocalDate.of(2026, 1, 1), BigDecimal.ONE);
     Document document = generator.generate(Locale.of("ro", "MD"), evil);
     save(document, "escaped");
     assertThat(new PDF(document.pdf())).containsText("<b>Tom & Jerry</b>");

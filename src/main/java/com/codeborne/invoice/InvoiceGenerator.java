@@ -82,7 +82,7 @@ public class InvoiceGenerator {
     Map<String, Object> model = messagesModel(messages);
     model.put("lang", locale.toLanguageTag());
     model.put("logoPosition", LOGO_POSITIONS.get(locale.getCountry()).cssClass());
-    model.put("customerName", request.customerName());
+    model.put("customer", request.customer());
     model.put("invoiceNumber", request.invoiceNumber());
     model.put("date", dateFormat.format(request.date()));
     model.put("amount", formatAmount(locale, request.amount()));

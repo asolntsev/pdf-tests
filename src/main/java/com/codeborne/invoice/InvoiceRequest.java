@@ -6,9 +6,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record InvoiceRequest(
-    String customerName, String invoiceNumber, LocalDate date, BigDecimal amount) {
+    Customer customer, String invoiceNumber, LocalDate date, BigDecimal amount) {
   public InvoiceRequest {
-    requireNonNull(customerName, "customerName");
+    requireNonNull(customer, "customer");
     requireNonNull(invoiceNumber, "invoiceNumber");
     requireNonNull(date, "date");
     requireNonNull(amount, "amount");
