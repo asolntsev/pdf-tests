@@ -27,6 +27,7 @@ dependencies {
     implementation('com.aayushatharva.brotli4j:service:1.24.0')
   }
 
+  implementation 'com.samskivert:jmustache:1.16'
   implementation 'org.slf4j:slf4j-api:2.0.20'
   implementation 'org.jspecify:jspecify:1.0.1'
 

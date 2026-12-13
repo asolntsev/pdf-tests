@@ -17,7 +17,7 @@ Sample project for PDF generation plus tests that check the generated PDFs (see 
 
 `com.codeborne.invoice.InvoiceGenerator.generate(Locale, InvoiceRequest)` returns a `Document(fileName, pdf)`:
 1. Checks the locale against `SUPPORTED_LOCALES` (sr-RS, bg-BG, sq-AL, mk-MK, ro-MD, ru-MD). Only language+country are compared; any other locale throws `IllegalArgumentException`.
-2. Fills `src/main/resources/invoice/invoice.html` by replacing `${key}` placeholders. Request values (customer, number, date, amount) come first; other keys come from `invoice/messages_<lang>_<COUNTRY>.properties` (UTF-8, no fallback bundle, so a missing key or locale fails loudly). All values are XML-escaped.
+2. Fills `src/main/resources/invoice/invoice.mustache` with JMustache (`{{key}}`; `{{#flag}}…{{/flag}}` / `{{^flag}}…{{/flag}}` for if/else, so compute conditions as flags in Java). Request values (customer, number, date, amount) override keys from `invoice/messages_<lang>_<COUNTRY>.properties` (UTF-8, no fallback bundle, so a missing locale fails loudly). Dotted message keys become nested maps (`{{label.number}}`). A missing key fails loudly (JMustache throws; `strictSections` makes missing section flags throw too, so always put `false` flags in the model). All values are XML-escaped by a custom escaper.
 3. Formats date (`FormatStyle.LONG`) and amount (currency from the locale via the JDK, e.g. EUR for Bulgaria) with JDK locale data. In `COUNTRIES_WITHOUT_CENTS` (MK, AL) amounts are rounded half-up to whole units: ISO 4217 gives their currencies 2 decimals, but the minor units are not used.
 4. Renders the HTML to PDF with Flying Saucer (OpenPDF backend, `org.openpdf.*` packages). The template must be well-formed XHTML.
 
@@ -32,7 +32,7 @@ Tests check PDF content with the `pdf-test` library's AssertJ variant: `com.code
 ## Setup
 
 - Java 25 via Gradle toolchain, Gradle 9 wrapper, Groovy DSL (`build.gradle`).
-- Main: Flying Saucer (`flying-saucer-pdf`) + `slf4j-api` (Flying Saucer needs it but does not pull it in) + `jspecify` (the main package is `@NullMarked` in `package-info.java`: everything is non-null, mark exceptions with `@Nullable`). Tests use `slf4j-simple`.
+- Main: Flying Saucer (`flying-saucer-pdf`) + `jmustache` + `slf4j-api` (Flying Saucer needs it but does not pull it in) + `jspecify` (the main package is `@NullMarked` in `package-info.java`: everything is non-null, mark exceptions with `@Nullable`). Tests use `slf4j-simple`.
 - Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ, `com.codeborne:pdf-test`. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
 - Code style: google-java-format (configured in IntelliJ).
 - CI: `.github/workflows/test.yml` runs `./gradlew test`. Only when tests fail does it publish a JUnit report as a check and upload the HTML report as an artifact.

@@ -1,7 +1,7 @@
-<html xmlns="http://www.w3.org/1999/xhtml" lang="${lang}">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="{{lang}}">
 <head>
   <meta charset="UTF-8"/>
-  <title>${title} ${invoiceNumber}</title>
+  <title>{{title}} {{invoiceNumber}}</title>
   <style>
     @page { size: A4; margin: 2cm; }
     body { font-family: 'DejaVu Sans'; font-size: 11pt; color: #222; }
@@ -19,13 +19,13 @@
   </style>
 </head>
 <body>
-  <div class="logo logo-${logoPosition}"><img src="logo.png" alt="Магазин &quot;Всё и тапочки&quot;"/></div>
-  <h1>${title}</h1>
+  <div class="logo logo-{{logoPosition}}"><img src="logo.png" alt="Магазин &quot;Всё и тапочки&quot;"/></div>
+  <h1>{{title}}</h1>
   <table>
-    <tr><th>${label.number}</th><td>${invoiceNumber}</td></tr>
-    <tr><th>${label.date}</th><td>${date}</td></tr>
-    <tr><th>${label.customer}</th><td>${customerName}</td></tr>
-    <tr class="total"><th>${label.amount}</th><td>${amount}</td></tr>
+    <tr><th>{{label.number}}</th><td>{{invoiceNumber}}</td></tr>
+    <tr><th>{{label.date}}</th><td>{{date}}</td></tr>
+    <tr><th>{{label.customer}}</th><td>{{customerName}}</td></tr>
+    <tr class="total"><th>{{label.amount}}</th><td>{{amount}}</td></tr>
   </table>
 </body>
 </html>

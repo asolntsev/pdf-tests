@@ -2,6 +2,8 @@ package com.codeborne.invoice;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.samskivert.mustache.Mustache;
+import com.samskivert.mustache.Template;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,8 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Collections;
+import java.util.HashMap;
 import org.openpdf.text.DocumentException;
 import org.openpdf.text.pdf.BaseFont;
 import org.xhtmlrenderer.pdf.ITextRenderer;
@@ -49,9 +51,15 @@ public class InvoiceGenerator {
 
   private static final List<String> FONTS =
       List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
-  private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([\\w.]+)}");
 
-  private final String template = readResource("/invoice/invoice.html");
+  /**
+   * Missing keys fail loudly (JMustache throws for undefined variables). Values are XML-escaped.
+   */
+  private final Template template =
+      Mustache.compiler()
+          .strictSections(true)
+          .withEscaper(InvoiceGenerator::escapeXml)
+          .compile(readResource("/invoice/invoice.mustache"));
 
   public Document generate(Locale locale, InvoiceRequest request) {
     Locale supportedLocale = Locale.of(locale.getLanguage(), locale.getCountry());
@@ -70,24 +78,30 @@ public class InvoiceGenerator {
   private String render(Locale locale, ResourceBundle messages, InvoiceRequest request) {
     DateTimeFormatter dateFormat =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale);
-    Map<String, String> values =
-        Map.of(
-            "lang", locale.toLanguageTag(),
-            "logoPosition", LOGO_POSITIONS.get(locale.getCountry()).cssClass(),
-            "customerName", request.customerName(),
-            "invoiceNumber", request.invoiceNumber(),
-            "date", dateFormat.format(request.date()),
-            "amount", formatAmount(locale, request.amount()));
+    // Request values override message keys with the same name
+    Map<String, Object> model = messagesModel(messages);
+    model.put("lang", locale.toLanguageTag());
+    model.put("logoPosition", LOGO_POSITIONS.get(locale.getCountry()).cssClass());
+    model.put("customerName", request.customerName());
+    model.put("invoiceNumber", request.invoiceNumber());
+    model.put("date", dateFormat.format(request.date()));
+    model.put("amount", formatAmount(locale, request.amount()));
+    return template.execute(model);
+  }
 
-    Matcher matcher = PLACEHOLDER.matcher(template);
-    StringBuilder result = new StringBuilder();
-    while (matcher.find()) {
-      String key = matcher.group(1);
-      String value = values.containsKey(key) ? values.get(key) : messages.getString(key);
-      matcher.appendReplacement(result, Matcher.quoteReplacement(escapeXml(value)));
+  /** Turns dotted keys into nested maps, so that {{label.number}} resolves "label.number". */
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> messagesModel(ResourceBundle messages) {
+    Map<String, Object> model = new HashMap<>();
+    for (String key : Collections.list(messages.getKeys())) {
+      String[] path = key.split("\\.");
+      Map<String, Object> node = model;
+      for (int i = 0; i < path.length - 1; i++) {
+        node = (Map<String, Object>) node.computeIfAbsent(path[i], k -> new HashMap<>());
+      }
+      node.put(path[path.length - 1], messages.getString(key));
     }
-    matcher.appendTail(result);
-    return result.toString();
+    return model;
   }
 
   private static String formatAmount(Locale locale, BigDecimal amount) {
