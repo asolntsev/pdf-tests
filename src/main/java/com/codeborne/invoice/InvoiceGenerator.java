@@ -50,6 +50,15 @@ public class InvoiceGenerator {
    */
   static final Set<String> COUNTRIES_WITHOUT_CENTS = Set.of("MK", "AL");
 
+  /** Payment schedule by country (ISO 3166 code). */
+  static final Map<String, PaymentSchedule.Terms> SCHEDULE_TERMS =
+      Map.of(
+          "RS", terms(6, "0.06", "0.01", "0"),
+          "BG", terms(12, "0.08", "0", "0.015"),
+          "AL", terms(4, "0.05", "0.02", "0"),
+          "MK", terms(6, "0.04", "0", "0.01"),
+          "MD", terms(3, "0.03", "0", "0"));
+
   private static final List<String> FONTS =
       List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
 
@@ -94,6 +103,15 @@ public class InvoiceGenerator {
     model.put("invoiceNumber", request.invoiceNumber());
     model.put("date", dateFormat.format(request.date()));
     model.put("amount", formatAmount(locale, request.amount()));
+    model.put(
+        "schedule",
+        PaymentSchedule.of(
+            SCHEDULE_TERMS.get(locale.getCountry()),
+            request.date(),
+            request.amount(),
+            COUNTRIES_WITHOUT_CENTS.contains(locale.getCountry()) ? 0 : 2,
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale),
+            amount -> formatAmount(locale, amount)));
     return templates.get(locale.getCountry()).execute(model);
   }
 
@@ -110,6 +128,12 @@ public class InvoiceGenerator {
       node.put(path[path.length - 1], messages.getString(key));
     }
     return model;
+  }
+
+  private static PaymentSchedule.Terms terms(
+      int months, String interest, String admin, String insurance) {
+    return new PaymentSchedule.Terms(
+        months, new BigDecimal(interest), new BigDecimal(admin), new BigDecimal(insurance));
   }
 
   private static String formatAmount(Locale locale, BigDecimal amount) {

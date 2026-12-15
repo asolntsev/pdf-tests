@@ -34,12 +34,12 @@ class InvoiceGeneratorTest {
       delimiter = '|',
       textBlock =
           """
-          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT | Споразум о нивоу услуге | +381 11 555 0100 | Оквирни уговор | Потврђујем следеће
-          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT | Споразумение за ниво на обслужване | +359 2 555 0100 | Рамково споразумение | Потвърждавам следното
-          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER | Marrëveshja e nivelit të shërbimit | +355 4 555 0100 | Acord-cadru | Konfirmoj si vijon
-          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT | Договор за ниво на услуга | +389 2 555 0100 | Рамковен договор | Потврдувам дека
-          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT | Acord privind nivelul serviciilor | +373 22 555 010 | Acord-cadru | Confirm următoarele
-          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT | Соглашение об уровне обслуживания | +373 22 555 010 | Рамочное соглашение | Подтверждаю следующее
+          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT | Споразум о нивоу услуге | +381 11 555 0100 | Оквирни уговор | Потврђујем следеће | План отплате | 320,92 RSD
+          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT | Споразумение за ниво на обслужване | +359 2 555 0100 | Рамково споразумение | Потвърждавам следното | Погасителен план | 351,78 €
+          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER | Marrëveshja e nivelit të shërbimit | +355 4 555 0100 | Acord-cadru | Konfirmoj si vijon | Plani i pagesave | 322 Lekë
+          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT | Договор за ниво на услуга | +389 2 555 0100 | Рамковен договор | Потврдувам дека | План на отплата | 296 ден.
+          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT | Acord privind nivelul serviciilor | +373 22 555 010 | Acord-cadru | Confirm următoarele | Grafic de plăți | 271,54 L
+          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT | Соглашение об уровне обслуживания | +373 22 555 010 | Рамочное соглашение | Подтверждаю следующее | График платежей | 271,54 L
           """)
   void generatesLocalizedInvoice(
       String languageTag,
@@ -51,7 +51,9 @@ class InvoiceGeneratorTest {
       String slaTitle,
       String slaPhone,
       String frameTitle,
-      String consentTitle) {
+      String consentTitle,
+      String planTitle,
+      String planTotal) {
     Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
     save(document, languageTag);
 
@@ -61,8 +63,8 @@ class InvoiceGeneratorTest {
     assertLogoAt(document, logoPosition);
 
     PDF pdf = new PDF(document.pdf());
-    assertThat(pdf.numberOfPages).as("invoice + SLA + frame agreement + consent").isEqualTo(4);
-    assertThat(pdf).containsText(slaTitle, slaPhone, frameTitle, consentTitle);
+    assertThat(pdf.numberOfPages).as("invoice + SLA + frame agreement + consent + payment schedule").isEqualTo(5);
+    assertThat(pdf).containsText(slaTitle, slaPhone, frameTitle, consentTitle, planTitle, planTotal);
   }
 
   /** The logo is the only image; it must be at the top of the page, in the given third. */

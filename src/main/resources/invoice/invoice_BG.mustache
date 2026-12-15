@@ -33,6 +33,14 @@
     .consent h2 { font-size: 13pt; margin-top: 1cm; }
     .consent ul { padding-left: 0.6cm; }
     .consent li { margin-bottom: 0.4cm; }
+    .plan { page-break-before: always; }
+    .plan h1 { margin-bottom: 0.5cm; }
+    .plan table { font-size: 9pt; }
+    .plan th, .plan td { width: auto; padding: 4pt 3pt; }
+    .plan .r { text-align: right; }
+    .plan th { background: #f0f0f0; text-align: right; font-weight: bold; border-bottom: 2px solid #222; }
+    .plan td { border-bottom: 1px solid #ddd; }
+    .plan tr.sum td { font-weight: bold; border-top: 2px solid #222; border-bottom: none; }
   </style>
 </head>
 <body>
@@ -92,6 +100,18 @@
     <table class="signatures">
       <tr><td>{{label.date}}: {{date}}</td><td>{{label.customer}}: {{customer.name}}</td></tr>
       <tr><td></td><td>{{consent.sign}}<div class="line"></div></td></tr>
+    </table>
+  </div>
+  <div class="plan">
+    <h1>{{plan.title}}</h1>
+    <table>
+      <tr><th>{{plan.no}}</th><th>{{plan.date}}</th><th>{{plan.principal}}</th><th>{{plan.interest}}</th><th>{{plan.insurance}}</th><th>{{plan.total}}</th></tr>
+      {{#schedule.rows}}
+      <tr><td>{{number}}</td><td>{{date}}</td><td class="r">{{principal}}</td><td class="r">{{interest}}</td><td class="r">{{insurance}}</td><td class="r">{{total}}</td></tr>
+      {{/schedule.rows}}
+      {{#schedule.total}}
+      <tr class="sum"><td colspan="2">{{plan.sum}}</td><td class="r">{{principal}}</td><td class="r">{{interest}}</td><td class="r">{{insurance}}</td><td class="r">{{total}}</td></tr>
+      {{/schedule.total}}
     </table>
   </div>
 </body>

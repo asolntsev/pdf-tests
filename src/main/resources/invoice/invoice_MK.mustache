@@ -33,6 +33,18 @@
     .consent h2 { font-size: 13pt; margin-top: 1cm; }
     .consent ul { padding-left: 0.6cm; }
     .consent li { margin-bottom: 0.4cm; }
+    .plan { page-break-before: always; }
+    .plan h1 { margin-bottom: 0.5cm; }
+    .plan table { font-size: 9pt; }
+    .plan th, .plan td { width: auto; padding: 4pt 3pt; }
+    .plan .r { text-align: right; }
+    .plan .card { border: 1px solid #999; margin-bottom: 0.25cm; page-break-inside: avoid; }
+    .plan .card .head { background: #eee; font-weight: bold; padding: 2pt 6pt; }
+    .plan .card table { width: 100%; }
+    .plan .card th { color: #555; font-weight: normal; text-align: left; border-bottom: none; padding: 1pt 6pt; }
+    .plan .card td { text-align: right; border-bottom: none; padding: 1pt 6pt; }
+    .plan .card tr.total th, .plan .card tr.total td { font-weight: bold; color: #222; border-top: 1px solid #999; }
+    .plan .grand { font-size: 12pt; font-weight: bold; text-align: right; margin-top: 0.5cm; }
   </style>
 </head>
 <body>
@@ -93,6 +105,23 @@
       <tr><td>{{label.date}}: {{date}}</td><td>{{label.customer}}: {{customer.name}}</td></tr>
       <tr><td></td><td>{{consent.sign}}<div class="line"></div></td></tr>
     </table>
+  </div>
+  <div class="plan">
+    <h1>{{plan.title}}</h1>
+    {{#schedule.rows}}
+    <div class="card">
+      <div class="head">{{plan.no}} {{number}} &#8212; {{date}}</div>
+      <table>
+        <tr><th>{{plan.principal}}</th><td>{{principal}}</td></tr>
+        <tr><th>{{plan.interest}}</th><td>{{interest}}</td></tr>
+        <tr><th>{{plan.insurance}}</th><td>{{insurance}}</td></tr>
+        <tr class="total"><th>{{plan.total}}</th><td>{{total}}</td></tr>
+      </table>
+    </div>
+    {{/schedule.rows}}
+    {{#schedule.total}}
+    <div class="grand">{{plan.sum}}: {{total}}</div>
+    {{/schedule.total}}
   </div>
 </body>
 </html>

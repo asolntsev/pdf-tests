@@ -27,9 +27,11 @@ Frame agreement page: the third page (`<div class="frame">`), texts in `frame.*`
 
 Consent page: the fourth page (`<div class="consent">`): personal data processing and marketing consent, texts in `consent.*` message keys, date/customer and a signature line at the end.
 
+Payment schedule page: the fifth page (`<div class="plan">`), computed by `PaymentSchedule` from the invoice amount: equal monthly installments split into base amount, interest, admin fee and insurance fee (flat percentages of the amount). Number of months and rates per country are in `InvoiceGenerator.SCHEDULE_TERMS` (a fee that does not apply has rate 0, and the country's template omits its column). Each template lays the table out differently. Amounts use the country's rounding rule (whole units in `COUNTRIES_WITHOUT_CENTS`), and rows add up exactly to the totals (the last installment takes the remainder). Texts are `plan.*` keys; the model key is `schedule`.
+
 Logo: `invoice/logo.png` (a placeholder), loaded relative to the base URL `/invoice/` on the classpath. Its position (`LogoPosition`: left/center/right at the top) depends on the country, not the language, so that it shows through the envelope window used there. It is set in `InvoiceGenerator.LOGO_POSITIONS` (ro-MD and ru-MD share Moldova's).
 
-Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest` (with the SLA title and phone).
+Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and `SCHEDULE_TERMS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest` (with the SLA title and phone).
 
 Fonts: the built-in PDF fonts have no Cyrillic glyphs, so DejaVu Sans (regular + bold) is bundled in `src/main/resources/fonts/` and embedded with `IDENTITY_H`. CSS must use `font-family: 'DejaVu Sans'`. Flying Saucer re-reads fonts by path, so they are registered by classpath path, not as preloaded `BaseFont`s.
 
