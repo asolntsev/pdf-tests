@@ -16,6 +16,9 @@
     th { text-align: left; width: 35%; color: #555; font-weight: normal; }
     th, td { padding: 6pt 0; border-bottom: 1px solid #ddd; }
     tr.total th, tr.total td { font-weight: bold; color: #222; font-size: 13pt; }
+    .sla { page-break-before: always; }
+    .sla h1 { margin-bottom: 0.5cm; }
+    .sla .footer { margin-top: 1cm; color: #555; }
   </style>
 </head>
 <body>
@@ -28,5 +31,18 @@
     {{#hasEmail}}<tr><th>{{label.email}}</th><td>{{customer.email}}</td></tr>{{/hasEmail}}
     <tr class="total"><th>{{label.amount}}</th><td>{{amount}}</td></tr>
   </table>
+  <div class="sla">
+    <h1>{{sla.title}}</h1>
+    <p>{{sla.intro}}</p>
+    <table>
+      <tr><th>{{sla.label.phone}}</th><td>+373 22 555 010</td></tr>
+      <tr><th>{{sla.label.email}}</th><td>support@toate-papuci.example</td></tr>
+      <tr><th>{{sla.label.hours}}</th><td>{{sla.weekdays}} 09:00–18:00</td></tr>
+      <tr><th>{{sla.label.response}}</th><td>{{sla.response}}</td></tr>
+      <tr><th>{{sla.label.delivery}}</th><td>{{sla.delivery}}</td></tr>
+      <tr><th>{{sla.label.returns}}</th><td>{{sla.returns}}</td></tr>
+    </table>
+    <p class="footer">{{sla.footer}}</p>
+  </div>
 </body>
 </html>

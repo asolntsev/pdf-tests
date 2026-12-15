@@ -21,9 +21,11 @@ Sample project for PDF generation plus tests that check the generated PDFs (see 
 3. Formats date (`FormatStyle.LONG`) and amount (currency from the locale via the JDK, e.g. EUR for Bulgaria) with JDK locale data. In `COUNTRIES_WITHOUT_CENTS` (MK, AL) amounts are rounded half-up to whole units: ISO 4217 gives their currencies 2 decimals, but the minor units are not used.
 4. Renders the HTML to PDF with Flying Saucer (OpenPDF backend, `org.openpdf.*` packages). The template must be well-formed XHTML.
 
+SLA page: every invoice has a second page (`<div class="sla">` with `page-break-before: always` in each country template) with the support terms. Country-specific values (phone, email, support hours) are literals in the template; the texts are `sla.*` message keys in every language (the Moldovan template serves both ro and ru). Placeholder phones and `.example` emails, to be replaced by real ones.
+
 Logo: `invoice/logo.png` (a placeholder), loaded relative to the base URL `/invoice/` on the classpath. Its position (`LogoPosition`: left/center/right at the top) depends on the country, not the language, so that it shows through the envelope window used there. It is set in `InvoiceGenerator.LOGO_POSITIONS` (ro-MD and ru-MD share Moldova's).
 
-Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest`.
+Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest` (with the SLA title and phone).
 
 Fonts: the built-in PDF fonts have no Cyrillic glyphs, so DejaVu Sans (regular + bold) is bundled in `src/main/resources/fonts/` and embedded with `IDENTITY_H`. CSS must use `font-family: 'DejaVu Sans'`. Flying Saucer re-reads fonts by path, so they are registered by classpath path, not as preloaded `BaseFont`s.
 

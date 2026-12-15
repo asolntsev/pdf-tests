@@ -33,12 +33,12 @@ class InvoiceGeneratorTest {
       delimiter = '|',
       textBlock =
           """
-          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT
-          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT
-          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER
-          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT
-          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT
-          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT
+          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT | Споразум о нивоу услуге | +381 11 555 0100
+          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT | Споразумение за ниво на обслужване | +359 2 555 0100
+          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER | Marrëveshja e nivelit të shërbimit | +355 4 555 0100
+          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT | Договор за ниво на услуга | +389 2 555 0100
+          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT | Acord privind nivelul serviciilor | +373 22 555 010
+          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT | Соглашение об уровне обслуживания | +373 22 555 010
           """)
   void generatesLocalizedInvoice(
       String languageTag,
@@ -46,7 +46,9 @@ class InvoiceGeneratorTest {
       String title,
       String date,
       String amount,
-      LogoPosition logoPosition) {
+      LogoPosition logoPosition,
+      String slaTitle,
+      String slaPhone) {
     Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
     save(document, languageTag);
 
@@ -54,6 +56,10 @@ class InvoiceGeneratorTest {
     assertThat(new PDF(document.pdf()))
         .containsText(title, date, "Иван Petrović", "ivan@example.com", "INV-2026/42", amount);
     assertLogoAt(document, logoPosition);
+
+    PDF pdf = new PDF(document.pdf());
+    assertThat(pdf.numberOfPages).as("invoice + SLA").isEqualTo(2);
+    assertThat(pdf).containsText(slaTitle, slaPhone);
   }
 
   /** The logo is the only image; it must be at the top of the page, in the given third. */
@@ -100,9 +106,12 @@ class InvoiceGeneratorTest {
             new BigDecimal("1234.50"));
     Document document = generator.generate(Locale.of("bg", "BG"), noEmail);
     save(document, "no-email");
+    // The SLA page (page 2) has its own support email label, so check the invoice page only
     assertThat(new PDF(document.pdf()))
         .containsText("Иван Petrović")
-        .doesNotContainText("Имейл", "null");
+        .doesNotContainText("null");
+    assertThat(new PDF(document.pdf()).text.split("\\(SLA\\)")[0])
+        .doesNotContain("Имейл");
   }
 
   /** Saves the PDF and logs a link that IDEA's console makes clickable. */
