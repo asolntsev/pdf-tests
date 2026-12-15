@@ -33,6 +33,8 @@ Logo: `invoice/logo.png` (a placeholder), loaded relative to the base URL `/invo
 
 Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and `SCHEDULE_TERMS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest` (with the SLA title and phone).
 
+`Document` also carries the rendered `html`. Tests parse it with JSoup to check the structure; the first-page cells have the hooks `#invoice_number`, `#invoice_date`, `.invoice_receiver`, `#invoice_email`, `#invoice_amount` (keep them in every country template).
+
 Fonts: the built-in PDF fonts have no Cyrillic glyphs, so DejaVu Sans (regular + bold) is bundled in `src/main/resources/fonts/` and embedded with `IDENTITY_H`. CSS must use `font-family: 'DejaVu Sans'`. Flying Saucer re-reads fonts by path, so they are registered by classpath path, not as preloaded `BaseFont`s.
 
 Tests check PDF content with the `pdf-test` library's AssertJ variant: `com.codeborne.pdftest.assertj.Assertions.assertThat(new PDF(bytes)).containsText(...)`. That class extends AssertJ's `Assertions`, so import every assertion from it. `ImageLocator` (PDFBox) finds where images are drawn, to check the logo position. Each test saves its PDF to `build/test-pdfs/` and logs a clickable `PDF generated: file://...` link.
@@ -41,7 +43,7 @@ Tests check PDF content with the `pdf-test` library's AssertJ variant: `com.code
 
 - Java 25 via Gradle toolchain, Gradle 9 wrapper, Groovy DSL (`build.gradle`).
 - Main: Flying Saucer (`flying-saucer-pdf`) + `jmustache` + `slf4j-api` (Flying Saucer needs it but does not pull it in) + `jspecify` (the main package is `@NullMarked` in `package-info.java`: everything is non-null, mark exceptions with `@Nullable`). Tests use `slf4j-simple`.
-- Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ, `com.codeborne:pdf-test`. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
+- Tests: JUnit 6 (Jupiter, via `junit-bom`), Mockito, AssertJ, `com.codeborne:pdf-test`, JSoup. Mockito is loaded as a `-javaagent` from the `mockitoAgent` configuration (JDK 21+ deprecates dynamic agent loading). Keep its version in sync with `mockito-core`.
 - Code style: google-java-format (configured in IntelliJ).
 - CI: `.github/workflows/test.yml` runs `./gradlew test`. Only when tests fail does it publish a JUnit report as a check and upload the HTML report as an artifact.
 - Dependabot (`.github/dependabot.yml`) updates Gradle dependencies and GitHub Actions weekly.

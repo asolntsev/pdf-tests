@@ -51,11 +51,11 @@
   <div class="logo logo-{{logoPosition}}"><img src="logo.png" alt="Продавница &quot;Сè и влечки&quot;"/></div>
   <h1>{{title}}</h1>
   <table>
-    <tr><th>{{label.number}}</th><td>{{invoiceNumber}}</td></tr>
-    <tr><th>{{label.date}}</th><td>{{date}}</td></tr>
-    <tr><th>{{label.customer}}</th><td>{{customer.name}}</td></tr>
-    {{#hasEmail}}<tr><th>{{label.email}}</th><td>{{customer.email}}</td></tr>{{/hasEmail}}
-    <tr class="total"><th>{{label.amount}}</th><td>{{amount}}</td></tr>
+    <tr><th>{{label.number}}</th><td id="invoice_number">{{invoiceNumber}}</td></tr>
+    <tr><th>{{label.date}}</th><td id="invoice_date">{{date}}</td></tr>
+    <tr><th>{{label.customer}}</th><td class="invoice_receiver">{{customer.name}}</td></tr>
+    {{#hasEmail}}<tr><th>{{label.email}}</th><td id="invoice_email">{{customer.email}}</td></tr>{{/hasEmail}}
+    <tr class="total"><th>{{label.amount}}</th><td id="invoice_amount">{{amount}}</td></tr>
   </table>
   <div class="sla">
     <h1>{{sla.title}}</h1>

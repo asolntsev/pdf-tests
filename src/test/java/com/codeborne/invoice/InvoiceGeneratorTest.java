@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -113,6 +115,38 @@ class InvoiceGeneratorTest {
     if (LATIN_LANGUAGES.contains(locale.getLanguage())) {
       assertThat(text).as("%s PDF contains Cyrillic", languageTag).doesNotContainPattern(CYRILLIC);
     }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"sr-RS", "bg-BG", "sq-AL", "mk-MK", "ro-MD", "ru-MD"})
+  void htmlHasInvoiceStructure(String languageTag) {
+    Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
+    org.jsoup.nodes.Document html = Jsoup.parse(document.html());
+
+    assertThat(html.selectFirst("html").attr("lang")).isEqualTo(languageTag);
+    assertThat(html.select("#invoice_number").text()).isEqualTo("INV-2026/42");
+    assertThat(html.select(".invoice_receiver").text()).isEqualTo("Иван Petrović");
+    assertThat(html.select("#invoice_email").text()).isEqualTo("ivan@example.com");
+    assertThat(html.select("#invoice_date").text()).contains("2026");
+    assertThat(html.select("#invoice_amount").text()).containsPattern("\\d");
+    // One page each: SLA, frame agreement, consent, payment schedule
+    assertThat(html.select("div.sla, div.frame, div.consent, div.plan"))
+        .extracting(Element::className)
+        .containsExactly("sla", "frame", "consent", "plan");
+    assertThat(html.select("img[src=logo.png]")).hasSize(1);
+  }
+
+  @Test
+  void htmlOmitsEmailWhenEmailIsNull() {
+    InvoiceRequest noEmail =
+        new InvoiceRequest(
+            new Customer("Иван Petrović", null),
+            "INV-2026/42",
+            LocalDate.of(2026, 12, 6),
+            new BigDecimal("1234.50"));
+    Document document = generator.generate(Locale.of("bg", "BG"), noEmail);
+
+    assertThat(Jsoup.parse(document.html()).select("#invoice_email")).isEmpty();
   }
 
   private static Pattern marker(String regex) {

@@ -88,7 +88,7 @@ public class InvoiceGenerator {
     String fileName =
         "%s-%s.pdf"
             .formatted(messages.getString("file.prefix"), safeFileName(request.invoiceNumber()));
-    return new Document(fileName, toPdf(html));
+    return new Document(fileName, toPdf(html), html);
   }
 
   private String render(Locale locale, ResourceBundle messages, InvoiceRequest request) {
