@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.Collections;
 import java.util.HashMap;
 import org.openpdf.text.DocumentException;
@@ -52,14 +53,20 @@ public class InvoiceGenerator {
   private static final List<String> FONTS =
       List.of("fonts/DejaVuSans.ttf", "fonts/DejaVuSans-Bold.ttf");
 
+  /** One template per country (ISO 3166 code), shared by the country's languages. */
+  private final Map<String, Template> templates =
+      LOGO_POSITIONS.keySet().stream()
+          .collect(Collectors.toMap(country -> country, InvoiceGenerator::compileTemplate));
+
   /**
    * Missing keys fail loudly (JMustache throws for undefined variables). Values are XML-escaped.
    */
-  private final Template template =
-      Mustache.compiler()
-          .strictSections(true)
-          .withEscaper(InvoiceGenerator::escapeXml)
-          .compile(readResource("/invoice/invoice.mustache"));
+  private static Template compileTemplate(String country) {
+    return Mustache.compiler()
+        .strictSections(true)
+        .withEscaper(InvoiceGenerator::escapeXml)
+        .compile(readResource("/invoice/invoice_%s.mustache".formatted(country)));
+  }
 
   public Document generate(Locale locale, InvoiceRequest request) {
     Locale supportedLocale = Locale.of(locale.getLanguage(), locale.getCountry());
@@ -87,7 +94,7 @@ public class InvoiceGenerator {
     model.put("invoiceNumber", request.invoiceNumber());
     model.put("date", dateFormat.format(request.date()));
     model.put("amount", formatAmount(locale, request.amount()));
-    return template.execute(model);
+    return templates.get(locale.getCountry()).execute(model);
   }
 
   /** Turns dotted keys into nested maps, so that {{label.number}} resolves "label.number". */
