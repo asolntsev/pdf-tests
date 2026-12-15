@@ -3,6 +3,7 @@ package com.codeborne.invoice;
 import static com.codeborne.pdftest.assertj.Assertions.assertThat;
 import static com.codeborne.pdftest.assertj.Assertions.assertThatThrownBy;
 import static com.codeborne.pdftest.assertj.Assertions.within;
+import static java.util.Locale.ROOT;
 
 import com.codeborne.pdftest.PDF;
 import java.io.IOException;
@@ -33,12 +34,12 @@ class InvoiceGeneratorTest {
       delimiter = '|',
       textBlock =
           """
-          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT | Споразум о нивоу услуге | +381 11 555 0100
-          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT | Споразумение за ниво на обслужване | +359 2 555 0100
-          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER | Marrëveshja e nivelit të shërbimit | +355 4 555 0100
-          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT | Договор за ниво на услуга | +389 2 555 0100
-          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT | Acord privind nivelul serviciilor | +373 22 555 010
-          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT | Соглашение об уровне обслуживания | +373 22 555 010
+          sr-RS | faktura-INV-2026_42.pdf | Фактура      | 6. децембар 2026. | 234,50 RSD | LEFT | Споразум о нивоу услуге | +381 11 555 0100 | Оквирни уговор
+          bg-BG | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 234,50 €   | RIGHT | Споразумение за ниво на обслужване | +359 2 555 0100 | Рамково споразумение
+          sq-AL | fatura-INV-2026_42.pdf  | Faturë       | 6 dhjetor 2026    | 235 Lekë   | CENTER | Marrëveshja e nivelit të shërbimit | +355 4 555 0100 | Acord-cadru
+          mk-MK | faktura-INV-2026_42.pdf | Фактура      | 6 декември 2026   | 235 ден.   | LEFT | Договор за ниво на услуга | +389 2 555 0100 | Рамковен договор
+          ro-MD | factura-INV-2026_42.pdf | Factură      | 6 decembrie 2026  | 234,50 L   | RIGHT | Acord privind nivelul serviciilor | +373 22 555 010 | Acord-cadru
+          ru-MD | schet-INV-2026_42.pdf   | Счёт-фактура | 6 декабря 2026    | 234,50 L   | RIGHT | Соглашение об уровне обслуживания | +373 22 555 010 | Рамочное соглашение
           """)
   void generatesLocalizedInvoice(
       String languageTag,
@@ -48,7 +49,8 @@ class InvoiceGeneratorTest {
       String amount,
       LogoPosition logoPosition,
       String slaTitle,
-      String slaPhone) {
+      String slaPhone,
+      String frameTitle) {
     Document document = generator.generate(Locale.forLanguageTag(languageTag), request);
     save(document, languageTag);
 
@@ -58,8 +60,8 @@ class InvoiceGeneratorTest {
     assertLogoAt(document, logoPosition);
 
     PDF pdf = new PDF(document.pdf());
-    assertThat(pdf.numberOfPages).as("invoice + SLA").isEqualTo(2);
-    assertThat(pdf).containsText(slaTitle, slaPhone);
+    assertThat(pdf.numberOfPages).as("invoice + SLA + frame agreement").isEqualTo(3);
+    assertThat(pdf).containsText(slaTitle, slaPhone, frameTitle);
   }
 
   /** The logo is the only image; it must be at the top of the page, in the given third. */
@@ -94,6 +96,17 @@ class InvoiceGeneratorTest {
     Document document = generator.generate(Locale.of("ro", "MD"), evil);
     save(document, "escaped");
     assertThat(new PDF(document.pdf())).containsText("<b>Tom & Jerry</b>");
+  }
+
+  @Test
+  void noPdfContainsTodoOrFixme() {
+    for (Locale locale : InvoiceGenerator.SUPPORTED_LOCALES) {
+      Document document = generator.generate(locale, request);
+      save(document, locale.toLanguageTag() + "-todo");
+      assertThat(new PDF(document.pdf()).text.toLowerCase(ROOT))
+          .as("PDF for %s", locale.toLanguageTag())
+          .doesNotContain("todo", "fixme");
+    }
   }
 
   @Test

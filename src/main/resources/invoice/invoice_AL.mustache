@@ -19,6 +19,15 @@
     .sla { page-break-before: always; }
     .sla h1 { margin-bottom: 0.5cm; }
     .sla .footer { margin-top: 1cm; color: #555; }
+    .frame { page-break-before: always; }
+    .frame h1 { margin-bottom: 0.5cm; }
+    .frame ol { margin: 1cm 0; padding-left: 0.6cm; }
+    .frame li { margin-bottom: 0.4cm; }
+    table.signatures { margin-top: 2cm; }
+    table.signatures th, table.signatures td { border-bottom: none; width: 50%; }
+    .line { border-bottom: 1px solid #222; height: 1.5cm; margin-right: 1cm; }
+    .hint { font-size: 8pt; color: #555; }
+    .todo { font-family: monospace; color: #c00; }
   </style>
 </head>
 <body>
@@ -43,6 +52,25 @@
       <tr><th>{{sla.label.returns}}</th><td>{{sla.returns}}</td></tr>
     </table>
     <p class="footer">{{sla.footer}}</p>
+  </div>
+  <div class="frame">
+    <h1>Acord-cadru</h1>
+    <table>
+      <tr><th>Data</th><td>{{date}}</td></tr>
+      <tr><th>Client</th><td>{{customer.name}}</td></tr>
+    </table>
+    <ol>
+      <li>Prezentul acord stabilește condițiile generale pentru toate achizițiile pe care clientul le face în magazin; fiecare achiziție este confirmată printr-o factură.</li>
+      <li>Prețurile sunt cele indicate în factură; plata este scadentă la data facturii.</li>
+      <li>Nivelurile de servicii sunt stabilite în pagina SLA anexată facturii.</li>
+      <li>Acordul este încheiat pe durată nedeterminată; fiecare parte îl poate denunța cu un preaviz scris de 30 de zile.</li>
+    </ol>
+    <table class="signatures">
+      <tr>
+        <td>Client:<div class="line"></div><div class="hint">/ semnătura /</div></td>
+        <td>Magazin:<div class="line"></div><div class="hint">/ semnătura /</div></td>
+      </tr>
+    </table>
   </div>
 </body>
 </html>

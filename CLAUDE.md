@@ -23,6 +23,8 @@ Sample project for PDF generation plus tests that check the generated PDFs (see 
 
 SLA page: every invoice has a second page (`<div class="sla">` with `page-break-before: always` in each country template) with the support terms. Country-specific values (phone, email, support hours) are literals in the template; the texts are `sla.*` message keys in every language (the Moldovan template serves both ro and ru). Placeholder phones and `.example` emails, to be replaced by real ones.
 
+Frame agreement page: the third page (`<div class="frame">`), texts in `frame.*` message keys. Two deliberate demo bugs (do not fix; `noPdfContainsTodoOrFixme` is expected to fail for Moldova because of the second one): the Albanian template has the page hard-coded in Romanian, and the Moldovan one is unfinished (half the page empty with TODO/FIXME notes).
+
 Logo: `invoice/logo.png` (a placeholder), loaded relative to the base URL `/invoice/` on the classpath. Its position (`LogoPosition`: left/center/right at the top) depends on the country, not the language, so that it shows through the envelope window used there. It is set in `InvoiceGenerator.LOGO_POSITIONS` (ro-MD and ru-MD share Moldova's).
 
 Adding a language: add the locale to `SUPPORTED_LOCALES`, add the country to `LOGO_POSITIONS` and add its `invoice_<COUNTRY>.mustache` (and to `COUNTRIES_WITHOUT_CENTS` if its minor currency unit is not used) if it is new, add a messages file with all keys (including `file.prefix`, ASCII), and add a row to `InvoiceGeneratorTest` (with the SLA title and phone).

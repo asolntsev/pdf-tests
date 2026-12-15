@@ -19,6 +19,15 @@
     .sla { page-break-before: always; }
     .sla h1 { margin-bottom: 0.5cm; }
     .sla .footer { margin-top: 1cm; color: #555; }
+    .frame { page-break-before: always; }
+    .frame h1 { margin-bottom: 0.5cm; }
+    .frame ol { margin: 1cm 0; padding-left: 0.6cm; }
+    .frame li { margin-bottom: 0.4cm; }
+    table.signatures { margin-top: 2cm; }
+    table.signatures th, table.signatures td { border-bottom: none; width: 50%; }
+    .line { border-bottom: 1px solid #222; height: 1.5cm; margin-right: 1cm; }
+    .hint { font-size: 8pt; color: #555; }
+    .todo { font-family: monospace; color: #c00; }
   </style>
 </head>
 <body>
@@ -43,6 +52,25 @@
       <tr><th>{{sla.label.returns}}</th><td>{{sla.returns}}</td></tr>
     </table>
     <p class="footer">{{sla.footer}}</p>
+  </div>
+  <div class="frame">
+    <h1>{{frame.title}}</h1>
+    <table>
+      <tr><th>{{label.date}}</th><td>{{date}}</td></tr>
+      <tr><th>{{label.customer}}</th><td>{{customer.name}}</td></tr>
+    </table>
+    <ol>
+      <li>{{frame.clause1}}</li>
+      <li>{{frame.clause2}}</li>
+      <li>{{frame.clause3}}</li>
+      <li>{{frame.clause4}}</li>
+    </ol>
+    <table class="signatures">
+      <tr>
+        <td>{{frame.sign.customer}}<div class="line"></div><div class="hint">{{frame.sign.hint}}</div></td>
+        <td>{{frame.sign.store}}<div class="line"></div><div class="hint">{{frame.sign.hint}}</div></td>
+      </tr>
+    </table>
   </div>
 </body>
 </html>
