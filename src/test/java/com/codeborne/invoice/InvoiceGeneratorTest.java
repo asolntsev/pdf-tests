@@ -26,7 +26,7 @@ class InvoiceGeneratorTest {
   private final InvoiceGenerator generator = new InvoiceGenerator();
   private final InvoiceRequest request =
       new InvoiceRequest(
-          new Customer("Иван Petrović"), "INV-2026/42", LocalDate.of(2026, 12, 6), new BigDecimal("1234.50"));
+          new Customer("Иван Petrović", "ivan@example.com"), "INV-2026/42", LocalDate.of(2026, 12, 6), new BigDecimal("1234.50"));
 
   @ParameterizedTest
   @CsvSource(
@@ -52,7 +52,7 @@ class InvoiceGeneratorTest {
 
     assertThat(document.fileName()).isEqualTo(fileName);
     assertThat(new PDF(document.pdf()))
-        .containsText(title, date, "Иван Petrović", "INV-2026/42", amount);
+        .containsText(title, date, "Иван Petrović", "ivan@example.com", "INV-2026/42", amount);
     assertLogoAt(document, logoPosition);
   }
 
@@ -84,10 +84,25 @@ class InvoiceGeneratorTest {
   @Test
   void escapesHtmlInParameters() {
     InvoiceRequest evil =
-        new InvoiceRequest(new Customer("<b>Tom & Jerry</b>"), "1", LocalDate.of(2026, 1, 1), BigDecimal.ONE);
+        new InvoiceRequest(new Customer("<b>Tom & Jerry</b>", null), "1", LocalDate.of(2026, 1, 1), BigDecimal.ONE);
     Document document = generator.generate(Locale.of("ro", "MD"), evil);
     save(document, "escaped");
     assertThat(new PDF(document.pdf())).containsText("<b>Tom & Jerry</b>");
+  }
+
+  @Test
+  void omitsEmailRowWhenEmailIsNull() {
+    InvoiceRequest noEmail =
+        new InvoiceRequest(
+            new Customer("Иван Petrović", null),
+            "INV-2026/42",
+            LocalDate.of(2026, 12, 6),
+            new BigDecimal("1234.50"));
+    Document document = generator.generate(Locale.of("bg", "BG"), noEmail);
+    save(document, "no-email");
+    assertThat(new PDF(document.pdf()))
+        .containsText("Иван Petrović")
+        .doesNotContainText("Имейл", "null");
   }
 
   /** Saves the PDF and logs a link that IDEA's console makes clickable. */

@@ -83,6 +83,7 @@ public class InvoiceGenerator {
     model.put("lang", locale.toLanguageTag());
     model.put("logoPosition", LOGO_POSITIONS.get(locale.getCountry()).cssClass());
     model.put("customer", request.customer());
+    model.put("hasEmail", request.customer().email() != null);
     model.put("invoiceNumber", request.invoiceNumber());
     model.put("date", dateFormat.format(request.date()));
     model.put("amount", formatAmount(locale, request.amount()));
