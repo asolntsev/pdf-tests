@@ -29,6 +29,11 @@
     .hint { font-size: 8pt; color: #555; }
     .todo { font-family: monospace; color: #c00; }
     .empty-half { height: 11cm; }
+    .consent { page-break-before: always; }
+    .consent h1 { margin-bottom: 0.5cm; }
+    .consent h2 { font-size: 13pt; margin-top: 1cm; }
+    .consent ul { padding-left: 0.6cm; }
+    .consent li { margin-bottom: 0.4cm; }
   </style>
 </head>
 <body>
@@ -70,6 +75,23 @@
       <p class="todo">TODO: legal review of clauses 3-4</p>
       <p class="todo">TODO: add signatures block</p>
     </div>
+  </div>
+  <div class="consent">
+    <h1>{{consent.title}}</h1>
+    <ul>
+      <li>{{consent.data1}}</li>
+      <li>{{consent.data2}}</li>
+      <li>{{consent.data3}}</li>
+    </ul>
+    <h2>{{consent.marketing.title}}</h2>
+    <ul>
+      <li>{{consent.marketing.agree}}</li>
+      <li>{{consent.marketing.withdraw}}</li>
+    </ul>
+    <table class="signatures">
+      <tr><td>{{label.date}}: {{date}}</td><td>{{label.customer}}: {{customer.name}}</td></tr>
+      <tr><td></td><td>{{consent.sign}}<div class="line"></div></td></tr>
+    </table>
   </div>
 </body>
 </html>

@@ -28,6 +28,11 @@
     .line { border-bottom: 1px solid #222; height: 1.5cm; margin-right: 1cm; }
     .hint { font-size: 8pt; color: #555; }
     .todo { font-family: monospace; color: #c00; }
+    .consent { page-break-before: always; }
+    .consent h1 { margin-bottom: 0.5cm; }
+    .consent h2 { font-size: 13pt; margin-top: 1cm; }
+    .consent ul { padding-left: 0.6cm; }
+    .consent li { margin-bottom: 0.4cm; }
   </style>
 </head>
 <body>
@@ -70,6 +75,23 @@
         <td>{{frame.sign.customer}}<div class="line"></div><div class="hint">{{frame.sign.hint}}</div></td>
         <td>{{frame.sign.store}}<div class="line"></div><div class="hint">{{frame.sign.hint}}</div></td>
       </tr>
+    </table>
+  </div>
+  <div class="consent">
+    <h1>{{consent.title}}</h1>
+    <ul>
+      <li>{{consent.data1}}</li>
+      <li>{{consent.data2}}</li>
+      <li>{{consent.data3}}</li>
+    </ul>
+    <h2>{{consent.marketing.title}}</h2>
+    <ul>
+      <li>{{consent.marketing.agree}}</li>
+      <li>{{consent.marketing.withdraw}}</li>
+    </ul>
+    <table class="signatures">
+      <tr><td>{{label.date}}: {{date}}</td><td>{{label.customer}}: {{customer.name}}</td></tr>
+      <tr><td></td><td>{{consent.sign}}<div class="line"></div></td></tr>
     </table>
   </div>
 </body>
