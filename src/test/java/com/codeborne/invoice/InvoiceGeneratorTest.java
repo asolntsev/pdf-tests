@@ -14,15 +14,34 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 class InvoiceGeneratorTest {
   private static final Logger log = LoggerFactory.getLogger(InvoiceGeneratorTest.class);
   private static final Path PDF_DIR = Path.of("build", "test-pdfs").toAbsolutePath();
+
+  /** Letters (or words) that occur in the PDF of a language, and never in the other languages. */
+  private static final Map<String, Pattern> LANGUAGE_MARKERS =
+      Map.of(
+          "sr", marker("[ђћ]"),
+          "mk", marker("[ѓќѕ]"),
+          "bg", marker("ъ"),
+          "ru", marker("[ыэё]"),
+          "ro", marker("[șşțţăâî]"),
+          "sq", marker("[ëç]"));
+
+  /** Languages written in Latin script: no Cyrillic letters are expected in their PDFs. */
+  private static final Set<String> LATIN_LANGUAGES = Set.of("ro", "sq");
+
+  private static final Pattern CYRILLIC = marker("[а-яё]");
 
   private final InvoiceGenerator generator = new InvoiceGenerator();
   private final InvoiceRequest request =
@@ -65,6 +84,39 @@ class InvoiceGeneratorTest {
     PDF pdf = new PDF(document.pdf());
     assertThat(pdf.numberOfPages).as("invoice + SLA + frame agreement + consent + payment schedule").isEqualTo(5);
     assertThat(pdf).containsText(slaTitle, slaPhone, frameTitle, consentTitle, planTitle, planTotal);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"sr-RS", "bg-BG", "sq-AL", "mk-MK", "ro-MD", "ru-MD"})
+  void usesOnlyTextsOfItsOwnLanguage(String languageTag) {
+    Locale locale = Locale.forLanguageTag(languageTag);
+    // A neutral customer name: it must not bring any language-specific letters
+    InvoiceRequest neutral =
+        new InvoiceRequest(
+            new Customer("John Smith", null),
+            "INV-2026/42",
+            LocalDate.of(2026, 12, 6),
+            new BigDecimal("1234.50"));
+    String text = new PDF(generator.generate(locale, neutral).pdf()).text;
+
+    assertThat(text)
+        .as("%s PDF has its own language's letters", languageTag)
+        .containsPattern(LANGUAGE_MARKERS.get(locale.getLanguage()));
+    LANGUAGE_MARKERS.forEach(
+        (language, marker) -> {
+          if (!language.equals(locale.getLanguage())) {
+            assertThat(text)
+                .as("%s PDF contains text of language %s", languageTag, language)
+                .doesNotContainPattern(marker);
+          }
+        });
+    if (LATIN_LANGUAGES.contains(locale.getLanguage())) {
+      assertThat(text).as("%s PDF contains Cyrillic", languageTag).doesNotContainPattern(CYRILLIC);
+    }
+  }
+
+  private static Pattern marker(String regex) {
+    return Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   }
 
   /** The logo is the only image; it must be at the top of the page, in the given third. */
