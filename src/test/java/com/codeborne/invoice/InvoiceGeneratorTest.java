@@ -30,12 +30,16 @@ class InvoiceGeneratorTest {
   private static final Logger log = LoggerFactory.getLogger(InvoiceGeneratorTest.class);
   private static final Path PDF_DIR = Path.of("build", "test-pdfs").toAbsolutePath();
 
-  /** Letters (or words) that occur in the PDF of a language, and never in the other languages. */
+  /**
+   * Letters (or words) that occur in the PDF of a language, and never in the other languages.
+   * Bulgarian has no letter of its own among these languages ("ъ" also exists in Russian), so it is
+   * identified by words.
+   */
   private static final Map<String, Pattern> LANGUAGE_MARKERS =
       Map.of(
           "sr", marker("[ђћ]"),
           "mk", marker("[ѓќѕ]"),
-          "bg", marker("ъ"),
+          "bg", marker("споразумение|имейл"),
           "ru", marker("[ыэё]"),
           "ro", marker("[șşțţăâî]"),
           "sq", marker("[ëç]"));
