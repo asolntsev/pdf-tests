@@ -20,7 +20,7 @@ configurations {
 }
 
 dependencies {
-  implementation 'org.xhtmlrenderer:flying-saucer-pdf:10.8.0'
+  implementation 'org.xhtmlrenderer:flying-saucer-pdf:10.9.0'
   constraints {
     // Transitive via OpenPDF; pinned to a newer version because of a reported vulnerability (CVE-2026-111497)
     implementation('com.aayushatharva.brotli4j:brotli4j:1.24.0')
